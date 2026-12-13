@@ -529,6 +529,214 @@ function Stat({ number, label, delay }) {
   );
 }
 
+// Line chart drawn at true pixel size: text matches the page, labels sit at the line ends.
+// series: [{ values | points:[{x,v}], label: "Two\nlines", color, dash, width, area, dots, valueLabels, format }]
+function TrueLineChart({
+  series,
+  xMin,
+  xMax,
+  yMin,
+  yMax,
+  yTicks,
+  yFormat = (v) => v,
+  xTicks,
+  refLine,
+  gap,
+  gapLabel,
+  height = 240,
+  ariaLabel,
+}) {
+  const [wrapRef, W] = useMeasuredWidth(600);
+  const compact = W < 520;
+  const H = compact ? height - 20 : height;
+  const pts = series.map((s) => s.points || s.values.map((v, i) => ({ x: i, v })));
+  const x0 = xMin ?? 0;
+  const x1 = xMax ?? Math.max(...pts.map((p) => p[p.length - 1].x));
+  const lines = series.map((s) => (s.label ? s.label.split("\n") : []));
+  const longest = Math.max(0, ...lines.flat().map((t) => t.length));
+  const padL = 42;
+  const padR = longest ? Math.round(longest * 6.7) + 16 : 20;
+  const padT = series.some((s) => s.valueLabels) ? 26 : 14;
+  const padB = 30;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const x = (v) => padL + ((v - x0) / (x1 - x0)) * plotW;
+  const y = (v) => padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+  const path = (p) => p.map((d, i) => `${i ? "L" : "M"} ${x(d.x).toFixed(1)} ${y(d.v).toFixed(1)}`).join(" ");
+
+  const axis = "#9a958c";
+  const goldText = "#b4740d";
+  const grayText = "#7f8b93";
+
+  // Shade the gap where the first series of `gap` is above the second
+  const gapPaths = [];
+  if (gap) {
+    const up = pts[gap[0]];
+    const lo = pts[gap[1]];
+    let run = null;
+    const cross = (i) => {
+      const dp = up[i - 1].v - lo[i - 1].v;
+      const d = up[i].v - lo[i].v;
+      const t = dp / (dp - d);
+      return {
+        x: up[i - 1].x + (up[i].x - up[i - 1].x) * t,
+        top: lo[i - 1].v + (lo[i].v - lo[i - 1].v) * t,
+        bot: lo[i - 1].v + (lo[i].v - lo[i - 1].v) * t,
+      };
+    };
+    for (let i = 0; i < up.length; i++) {
+      if (up[i].v >= lo[i].v) {
+        if (!run) run = i > 0 ? [cross(i)] : [];
+        run.push({ x: up[i].x, top: up[i].v, bot: lo[i].v });
+      } else if (run) {
+        run.push(cross(i));
+        gapPaths.push(run);
+        run = null;
+      }
+    }
+    if (run) gapPaths.push(run);
+  }
+  const areaD = (r) =>
+    r.map((p, k) => `${k ? "L" : "M"} ${x(p.x).toFixed(1)} ${y(p.top).toFixed(1)}`).join(" ") +
+    " " +
+    [...r].reverse().map((p) => `L ${x(p.x).toFixed(1)} ${y(p.bot).toFixed(1)}`).join(" ") +
+    " Z";
+
+  // End labels, nudged apart so they never overlap
+  const LINE = 14;
+  const boxes = series
+    .map((s, k) => (s.label ? { k, h: lines[k].length * LINE, mid: y(pts[k][pts[k].length - 1].v) } : null))
+    .filter(Boolean)
+    .sort((a, b) => a.mid - b.mid);
+  let bottom = -Infinity;
+  boxes.forEach((b) => {
+    b.top = Math.max(b.mid - b.h / 2, bottom + 6);
+    bottom = b.top + b.h;
+  });
+  const overflow = bottom - (padT + plotH + 4);
+  if (overflow > 0) boxes.forEach((b) => (b.top -= overflow));
+
+  const isGold = (s) => s.color === GOLD;
+
+  return (
+    <div ref={wrapRef} style={{ width: "100%" }}>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        width="100%"
+        style={{ display: "block", fontFamily: "'DM Sans', sans-serif" }}
+        role="img"
+        aria-label={ariaLabel}
+      >
+        {yTicks.map((v) => (
+          <g key={v}>
+            <line
+              x1={padL}
+              y1={y(v)}
+              x2={padL + plotW}
+              y2={y(v)}
+              stroke={axis}
+              strokeWidth="1"
+              opacity={v === refLine ? 0.35 : 0.15}
+              strokeDasharray={v === refLine ? "2 3" : undefined}
+            />
+            <text x={padL - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill={axis}>{yFormat(v)}</text>
+          </g>
+        ))}
+        {refLine != null && !yTicks.includes(refLine) && (
+          <g>
+            <line x1={padL} y1={y(refLine)} x2={padL + plotW} y2={y(refLine)} stroke={axis} strokeWidth="1" opacity="0.35" strokeDasharray="2 3" />
+            <text x={padL - 8} y={y(refLine) + 4} textAnchor="end" fontSize="11" fill={axis}>{yFormat(refLine)}</text>
+          </g>
+        )}
+
+        {gapPaths.map((r, k) => (
+          <path key={`g${k}`} d={areaD(r)} fill={GOLD} opacity="0.16" />
+        ))}
+        {series.map((s, k) =>
+          s.area ? (
+            <path
+              key={`a${k}`}
+              d={`${path(pts[k])} L ${x(pts[k][pts[k].length - 1].x).toFixed(1)} ${y(yMin)} L ${x(pts[k][0].x).toFixed(1)} ${y(yMin)} Z`}
+              fill={s.color}
+              opacity="0.12"
+            />
+          ) : null
+        )}
+        {series.map((s, k) => (
+          <path
+            key={`l${k}`}
+            d={path(pts[k])}
+            fill="none"
+            stroke={s.color}
+            strokeWidth={s.width || 2}
+            strokeDasharray={s.dash}
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+        ))}
+        {series.map((s, k) =>
+          s.dots
+            ? pts[k].map((d, i) => <circle key={`d${k}-${i}`} cx={x(d.x)} cy={y(d.v)} r="4" fill={s.color} />)
+            : null
+        )}
+        {series.map((s, k) =>
+          s.valueLabels
+            ? pts[k].map((d, i) => (
+                <text
+                  key={`v${k}-${i}`}
+                  x={x(d.x)}
+                  y={i > 0 && d.v < pts[k][i - 1].v ? y(d.v) + 20 : y(d.v) - 10}
+                  textAnchor={i === pts[k].length - 1 ? "end" : "middle"}
+                  fontSize="11"
+                  fontWeight="600"
+                  fill={goldText}
+                >
+                  {s.format ? s.format(d.v) : d.v}
+                </text>
+              ))
+            : null
+        )}
+
+        {gapLabel && (
+          <text
+            x={x(gapLabel.x)}
+            y={y(gapLabel.v) + 4}
+            textAnchor="middle"
+            fontSize="12"
+            fontWeight="600"
+            fill={goldText}
+          >
+            {compact && gapLabel.compactText ? gapLabel.compactText : gapLabel.text}
+          </text>
+        )}
+
+        {boxes.map((b) =>
+          lines[b.k].map((t, j) => (
+            <text
+              key={`e${b.k}-${j}`}
+              x={padL + plotW + 8}
+              y={b.top + LINE * (j + 1) - 3}
+              fontSize="12"
+              fontWeight={isGold(series[b.k]) ? 600 : 400}
+              fill={isGold(series[b.k]) ? goldText : grayText}
+            >
+              {t}
+            </text>
+          ))
+        )}
+
+        {xTicks
+          .filter((t) => !compact || !t.skipCompact)
+          .map((t) => (
+            <text key={t.label} x={x(t.x)} y={H - 9} textAnchor={t.anchor || "middle"} fontSize="11" fill={axis}>
+              {t.label}
+            </text>
+          ))}
+      </svg>
+    </div>
+  );
+}
+
 // Scale-up data sets (real data, anonymized, leads per store indexed to 2023 avg = 100)
 const RADIANT_SCALEUP = {
   leads: [125, 102, 99, 119, 123, 158, 172, 183, 183, 217, 225, 202],
@@ -543,44 +751,21 @@ const DRYBAR_SCALEUP = {
   yearTicks: [{ i: 0, label: "2023" }, { i: 12, label: "2024" }],
 };
 
-// Efficient scale-up - leads up while CPL holds, indexed to 2023 avg
-function ScaleUpChart({ leads, cpl, maxV = 400, yearTicks = [{ i: 0, label: "2023" }, { i: 12, label: "2024" }] }) {
-  const W = 600;
-  const H = 250;
-  const padL = 30;
-  const padR = 16;
-  const padT = 16;
-  const padB = 34;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
-  const n = leads.length;
-
-  const x = (i) => padL + (i / (n - 1)) * plotW;
-  const y = (v) => padT + plotH - (v / maxV) * plotH;
-  const toPath = (arr) =>
-    arr.map((v, i) => `${i === 0 ? "M" : "L"} ${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
-
-  const axis = "#9a958c";
-  const cplColor = "#9aa6ad";
-
+// Efficient scale-up - leads per store vs CPL, indexed to 2023 avg
+function ScaleUpChart({ leads, cpl, maxV = 250, yearTicks }) {
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      width="100%"
-      style={{ display: "block", fontFamily: "'DM Sans', sans-serif" }}
-      role="img"
-      aria-label="Leads and cost per lead through 2024 scale-up, indexed to 2023 average"
-    >
-      <line x1={padL} y1={y(100)} x2={W - padR} y2={y(100)} stroke={axis} strokeWidth="1" opacity="0.3" strokeDasharray="2 3" />
-      <text x={padL - 6} y={y(100) + 3} textAnchor="end" fontSize="9" fill={axis}>100</text>
-      <path d={toPath(cpl)} fill="none" stroke={cplColor} strokeWidth="2" strokeDasharray="5 4" />
-      <path d={toPath(leads)} fill="none" stroke={GOLD} strokeWidth="2.5" />
-      {yearTicks.map((t) => (
-        <text key={t.label} x={x(t.i)} y={H - 14} textAnchor="middle" fontSize="10" fill={axis}>
-          {t.label}
-        </text>
-      ))}
-    </svg>
+    <TrueLineChart
+      ariaLabel="Leads per store and cost per lead through the scale-up, indexed to the 2023 average"
+      series={[
+        { values: cpl, label: "Cost per\nlead", color: "#9aa6ad", dash: "5 4" },
+        { values: leads, label: "Leads per\nstore", color: GOLD, width: 3 },
+      ]}
+      yMin={50}
+      yMax={maxV}
+      yTicks={[50, 100, 150, 200, 250].filter((v) => v <= maxV)}
+      refLine={100}
+      xTicks={yearTicks.map((t) => ({ x: t.i, label: t.label, anchor: t.i === 0 ? "start" : "middle" }))}
+    />
   );
 }
 
@@ -588,266 +773,135 @@ function ScaleUpChart({ leads, cpl, maxV = 400, yearTicks = [{ i: 0, label: "202
 function ResilienceChart() {
   const studios = [100, 101, 99, 99, 96, 97, 97, 92, 84, 82, 80, 80, 75, 74, 72, 71, 65, 60, 58, 55, 51, 28, 22, 21, 20, 14, 15, 15, 15, 14, 14, 15, 15, 15, 15, 15];
   const lps = [100, 92, 102, 100, 95, 75, 71, 71, 71, 99, 102, 97, 94, 109, 100, 80, 73, 72, 70, 71, 65, 70, 83, 88, 80, 80, 91, 80, 71, 73, 71, 79, 80, 83, 93, 85];
-  // Year tick positions (approx index in the 36-point series)
-  const yearTicks = [{ i: 0, label: "2023" }, { i: 12, label: "2024" }, { i: 20, label: "2025" }, { i: 32, label: "2026" }];
-
-  const W = 600;
-  const H = 250;
-  const padL = 30;
-  const padR = 16;
-  const padT = 16;
-  const padB = 34;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
-  const maxV = 110;
-  const n = studios.length;
-
-  const x = (i) => padL + (i / (n - 1)) * plotW;
-  const y = (v) => padT + plotH - (v / maxV) * plotH;
-  const toPath = (arr) =>
-    arr.map((v, i) => `${i === 0 ? "M" : "L"} ${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
-
-  const axis = "#9a958c";
-  const studioColor = "#9aa6ad";
-
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      width="100%"
-      style={{ display: "block", fontFamily: "'DM Sans', sans-serif" }}
-      role="img"
-      aria-label="Studio network size versus leads per studio, indexed to start"
-    >
-      {[0, 50, 100].map((v) => (
-        <g key={v}>
-          <line x1={padL} y1={y(v)} x2={W - padR} y2={y(v)} stroke={axis} strokeWidth="1" opacity="0.15" />
-          <text x={padL - 6} y={y(v) + 3} textAnchor="end" fontSize="9" fill={axis}>{v}</text>
-        </g>
-      ))}
-      {/* studios - dashed gray, collapsing */}
-      <path d={toPath(studios)} fill="none" stroke={studioColor} strokeWidth="2" strokeDasharray="5 4" />
-      {/* leads per studio - solid gold, holding */}
-      <path d={toPath(lps)} fill="none" stroke={GOLD} strokeWidth="2.5" />
-      {yearTicks.map((t) => (
-        <text key={t.label} x={x(t.i)} y={H - 14} textAnchor="middle" fontSize="10" fill={axis}>
-          {t.label}
-        </text>
-      ))}
-    </svg>
+    <TrueLineChart
+      ariaLabel="Studios in the program fell about 85% while leads per studio held, indexed to start"
+      series={[
+        { values: studios, label: "Studios in\nprogram", color: "#9aa6ad", dash: "5 4" },
+        { values: lps, label: "Leads per\nstudio", color: GOLD, width: 3 },
+      ]}
+      yMin={0}
+      yMax={115}
+      yTicks={[0, 50, 100]}
+      refLine={100}
+      xTicks={[
+        { x: 0, label: "2023", anchor: "start" },
+        { x: 12, label: "2024" },
+        { x: 20, label: "2025" },
+        { x: 32, label: "2026" },
+      ]}
+    />
   );
 }
 
 // Launch trajectory - leads up vs CPL down, indexed to launch month (anonymized)
 function LaunchChart() {
-  const months = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"];
-  const ticks = [{ i: 0, label: "Jul 2025", anchor: "start" }, { i: 6, label: "Jan 2026" }, { i: 12, label: "Jul 2026", anchor: "end" }];
-  // Indexed to launch month = 100 (full first 13 months)
   const leads = [100, 130, 127, 154, 191, 232, 178, 167, 174, 172, 174, 138, 141];
   const cpl = [100, 78, 91, 90, 86, 80, 61, 65, 67, 67, 67, 64, 63];
-
-  const W = 600;
-  const H = 250;
-  const padL = 30;
-  const padR = 16;
-  const padT = 16;
-  const padB = 34;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
-  const maxV = 240;
-
-  const x = (i) => padL + (i / (months.length - 1)) * plotW;
-  const y = (v) => padT + plotH - (v / maxV) * plotH;
-  const toPath = (arr) =>
-    arr.map((v, i) => `${i === 0 ? "M" : "L"} ${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
-
-  const axis = "#9a958c";
-  const cplColor = "#9aa6ad";
-
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      width="100%"
-      style={{ display: "block", fontFamily: "'DM Sans', sans-serif" }}
-      role="img"
-      aria-label="Leads and cost per lead since launch, indexed to launch month"
-    >
-      {/* baseline at 100 */}
-      <line x1={padL} y1={y(100)} x2={W - padR} y2={y(100)} stroke={axis} strokeWidth="1" opacity="0.3" strokeDasharray="2 3" />
-      <text x={padL - 6} y={y(100) + 3} textAnchor="end" fontSize="9" fill={axis}>100</text>
-      {/* CPL - dashed gray, falling */}
-      <path d={toPath(cpl)} fill="none" stroke={cplColor} strokeWidth="2" strokeDasharray="5 4" />
-      {/* Leads - solid gold, rising */}
-      <path d={toPath(leads)} fill="none" stroke={GOLD} strokeWidth="2.5" />
-      {/* month labels */}
-      {ticks.map((t) => (
-        <text key={t.label} x={x(t.i)} y={H - 14} textAnchor={t.anchor || "middle"} fontSize="10" fill={axis}>
-          {t.label}
-        </text>
-      ))}
-    </svg>
+    <TrueLineChart
+      ariaLabel="Leads and cost per lead over the first 13 months, indexed to the launch month"
+      series={[
+        { values: cpl, label: "Cost per\nlead", color: "#9aa6ad", dash: "5 4" },
+        { values: leads, label: "Leads", color: GOLD, width: 3 },
+      ]}
+      yMin={50}
+      yMax={240}
+      yTicks={[50, 100, 150, 200]}
+      refLine={100}
+      xTicks={[
+        { x: 0, label: "Jul 2025", anchor: "start" },
+        { x: 6, label: "Jan 2026" },
+        { x: 12, label: "Jul 2026", anchor: "end" },
+      ]}
+    />
   );
 }
 
-// DM vs Non-DM per-store comparison - 2024 monthly (real VHA data, anonymized)
+// Participating vs non-participating stores - 2024 monthly (real VHA data, anonymized)
 function ComparisonChart() {
-  const months = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N"];
-  const monthFull = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
   const dm = [89.9, 116.1, 121.2, 99.1, 121.3, 111.2, 111.0, 120.1, 112.7, 115.1, 99.4];
   const nonDm = [75.7, 94.3, 101.0, 85.3, 100.1, 91.7, 91.7, 98.8, 88.1, 89.5, 78.6];
-
-  const W = 600;
-  const H = 250;
-  const padL = 34;
-  const padR = 16;
-  const padT = 16;
-  const padB = 34;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
-  const maxV = 140;
-
-  const x = (i) => padL + (i / (months.length - 1)) * plotW;
-  const y = (v) => padT + plotH - (v / maxV) * plotH;
-  const toPath = (arr) =>
-    arr.map((v, i) => `${i === 0 ? "M" : "L"} ${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
-
-  const axis = "#9a958c";
-  const nonDmColor = "#9aa6ad";
-
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      width="100%"
-      style={{ display: "block", fontFamily: "'DM Sans', sans-serif" }}
-      role="img"
-      aria-label="Activations and upgrades per store per month, participating versus non-participating locations, 2024"
-    >
-      {/* gridlines */}
-      {[0, 35, 70, 105, 140].map((v) => (
-        <g key={v}>
-          <line x1={padL} y1={y(v)} x2={W - padR} y2={y(v)} stroke={axis} strokeWidth="1" opacity="0.15" />
-          <text x={padL - 6} y={y(v) + 3} textAnchor="end" fontSize="9" fill={axis}>
-            {v}
-          </text>
-        </g>
-      ))}
-      {/* non-DM - dashed gray */}
-      <path d={toPath(nonDm)} fill="none" stroke={nonDmColor} strokeWidth="2" strokeDasharray="5 4" />
-      {/* DM - solid gold */}
-      <path d={toPath(dm)} fill="none" stroke={GOLD} strokeWidth="2.5" />
-      {/* month labels */}
-      {months.map((m, i) => (
-        <text key={i} x={x(i)} y={H - 14} textAnchor="middle" fontSize="10" fill={axis}>
-          {m}
-        </text>
-      ))}
-    </svg>
+    <TrueLineChart
+      ariaLabel="Activations and upgrades per store per month in 2024: participating stores ran about 22% above other stores every month"
+      series={[
+        { values: dm, label: "Participating\nstores", color: GOLD, width: 3 },
+        { values: nonDm, label: "Other\nstores", color: "#9aa6ad", dash: "5 4" },
+      ]}
+      yMin={65}
+      yMax={130}
+      yTicks={[70, 100, 130]}
+      gap={[0, 1]}
+      gapLabel={{ x: 6, v: 104, text: "+22% avg.", compactText: "+22%" }}
+      xTicks={months.map((m, i) => ({ x: i, label: m, skipCompact: i % 2 === 1 }))}
+    />
   );
 }
 
 // Multi-year traffic growth - annual visitors (real Calla Gold GA data)
 function GrowthChart() {
-  const data = [
-    { year: 2012, v: 54490 },
-    { year: 2013, v: 198312 },
-    { year: 2016, v: 1305060 },
-    { year: 2017, v: 1012917 },
-  ];
-  const years = [2012, 2013, 2014, 2015, 2016, 2017];
-  const W = 600;
-  const H = 250;
-  const padL = 40;
-  const padR = 16;
-  const padT = 16;
-  const padB = 34;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
-  const maxV = 1400000;
-
-  const x = (yr) => padL + ((yr - 2012) / (2017 - 2012)) * plotW;
-  const y = (v) => padT + plotH - (v / maxV) * plotH;
-  const path = data.map((d, i) => `${i === 0 ? "M" : "L"} ${x(d.year).toFixed(1)} ${y(d.v).toFixed(1)}`).join(" ");
   const fmt = (v) => (v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : `${Math.round(v / 1000)}K`);
-  const axis = "#9a958c";
-
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      width="100%"
-      style={{ display: "block", fontFamily: "'DM Sans', sans-serif" }}
-      role="img"
-      aria-label="Annual website visitors growing from 2012 to 2017"
-    >
-      {[0, 500000, 1000000].map((v) => (
-        <g key={v}>
-          <line x1={padL} y1={y(v)} x2={W - padR} y2={y(v)} stroke={axis} strokeWidth="1" opacity="0.15" />
-          <text x={padL - 6} y={y(v) + 3} textAnchor="end" fontSize="9" fill={axis}>{fmt(v)}</text>
-        </g>
-      ))}
-      <path d={path} fill="none" stroke={GOLD} strokeWidth="2.5" />
-      {data.map((d) => (
-        <circle key={d.year} cx={x(d.year)} cy={y(d.v)} r="3.5" fill={GOLD} />
-      ))}
-      {years.map((yr) => (
-        <text key={yr} x={x(yr)} y={H - 14} textAnchor="middle" fontSize="10" fill={axis}>{yr}</text>
-      ))}
-    </svg>
+    <TrueLineChart
+      ariaLabel="Annual website visitors grew from about 54 thousand in 2012 to 1.3 million in 2016 and 1.0 million in 2017"
+      series={[
+        {
+          points: [
+            { x: 2012, v: 54490 },
+            { x: 2013, v: 198312 },
+            { x: 2016, v: 1305060 },
+            { x: 2017, v: 1012917 },
+          ],
+          color: GOLD,
+          width: 3,
+          dots: true,
+          valueLabels: true,
+          format: fmt,
+        },
+      ]}
+      xMin={2012}
+      xMax={2017}
+      yMin={0}
+      yMax={1400000}
+      yTicks={[0, 500000, 1000000]}
+      yFormat={(v) => (v === 0 ? "0" : fmt(v))}
+      xTicks={[2012, 2013, 2014, 2015, 2016, 2017].map((yr) => ({ x: yr, label: String(yr), anchor: yr === 2012 ? "start" : yr === 2017 ? "end" : "middle" }))}
+    />
   );
 }
-
-// Multi-year traffic growth end
 
 // Organic keyword growth - faithful redraw of Ahrefs trend (real Camp Canine data)
 function KeywordChart() {
-  const data = [
-    { t: 2016, v: 0 },
-    { t: 2018, v: 1 },
-    { t: 2018.75, v: 400 },
-    { t: 2019.5, v: 470 },
-    { t: 2020.1, v: 410 },
-    { t: 2020.5, v: 726 },
-  ];
-  const years = [2016, 2017, 2018, 2019, 2020];
-  const W = 600;
-  const H = 250;
-  const padL = 36;
-  const padR = 16;
-  const padT = 16;
-  const padB = 34;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
-  const maxV = 800;
-  const t0 = 2016;
-  const t1 = 2020.5;
-
-  const x = (t) => padL + ((t - t0) / (t1 - t0)) * plotW;
-  const y = (v) => padT + plotH - (v / maxV) * plotH;
-  const linePath = data.map((d, i) => `${i === 0 ? "M" : "L"} ${x(d.t).toFixed(1)} ${y(d.v).toFixed(1)}`).join(" ");
-  const areaPath = `${linePath} L ${x(data[data.length - 1].t).toFixed(1)} ${y(0)} L ${x(data[0].t).toFixed(1)} ${y(0)} Z`;
-  const axis = "#9a958c";
-
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      width="100%"
-      style={{ display: "block", fontFamily: "'DM Sans', sans-serif" }}
-      role="img"
-      aria-label="Organic keywords growing from near zero in 2018 to 726"
-    >
-      {[0, 250, 500, 750].map((v) => (
-        <g key={v}>
-          <line x1={padL} y1={y(v)} x2={W - padR} y2={y(v)} stroke={axis} strokeWidth="1" opacity="0.15" />
-          <text x={padL - 6} y={y(v) + 3} textAnchor="end" fontSize="9" fill={axis}>{v}</text>
-        </g>
-      ))}
-      <path d={areaPath} fill={GOLD} opacity="0.12" />
-      <path d={linePath} fill="none" stroke={GOLD} strokeWidth="2.5" />
-      {years.map((yr) => (
-        <text key={yr} x={x(yr)} y={H - 14} textAnchor="middle" fontSize="10" fill={axis}>{yr}</text>
-      ))}
-    </svg>
+    <TrueLineChart
+      ariaLabel="Organic keywords ranked grew from about 1 in early 2018 to 726 by mid 2020"
+      series={[
+        {
+          points: [
+            { x: 2016, v: 0 },
+            { x: 2018, v: 1 },
+            { x: 2018.75, v: 400 },
+            { x: 2019.5, v: 470 },
+            { x: 2020.1, v: 410 },
+            { x: 2020.5, v: 726 },
+          ],
+          color: GOLD,
+          width: 3,
+          area: true,
+        },
+      ]}
+      xMin={2016}
+      xMax={2020.5}
+      yMin={0}
+      yMax={800}
+      yTicks={[0, 250, 500, 750]}
+      xTicks={[2016, 2017, 2018, 2019, 2020].map((yr) => ({ x: yr, label: String(yr), anchor: yr === 2016 ? "start" : "middle" }))}
+    />
   );
 }
-// Organic keyword growth end
+
 
 // Turnaround - leads recover to record highs while clinic count stays below peak (real TJ data, anonymized)
 function TurnaroundChart() {
@@ -987,61 +1041,23 @@ function TurnaroundChart() {
 }
 
 // Seasonal line chart - current vs prior period, indexed (no absolute values)
-function SeasonalChart({ dark = false }) {
+function SeasonalChart() {
   const months = ["Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb"];
-  // Indexed shape (0-100), modeled on the real current-vs-prior seasonal curve
   const current = [9, 12, 17, 45, 100, 33, 13];
   const prior = [6, 8, 11, 28, 62, 19, 8];
-
-  const W = 600;
-  const H = 240;
-  const padL = 16;
-  const padR = 16;
-  const padT = 20;
-  const padB = 34;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
-  const maxV = 100;
-
-  const x = (i) => padL + (i / (months.length - 1)) * plotW;
-  const y = (v) => padT + plotH - (v / maxV) * plotH;
-
-  const toPath = (arr) =>
-    arr.map((v, i) => `${i === 0 ? "M" : "L"} ${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
-
-  const axis = dark ? "rgba(255,255,255,0.4)" : "#9a958c";
-  const priorColor = dark ? "rgba(255,255,255,0.45)" : "#9aa6ad";
-
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      width="100%"
-      style={{ display: "block", fontFamily: "'DM Sans', sans-serif" }}
-      role="img"
-      aria-label="Conversion value, current period versus prior period, indexed"
-    >
-      {/* baseline */}
-      <line x1={padL} y1={y(0)} x2={W - padR} y2={y(0)} stroke={axis} strokeWidth="1" opacity="0.3" />
-      {/* prior period - dashed */}
-      <path d={toPath(prior)} fill="none" stroke={priorColor} strokeWidth="2" strokeDasharray="5 4" />
-      {/* current period - solid gold */}
-      <path d={toPath(current)} fill="none" stroke={GOLD} strokeWidth="2.5" />
-      {/* peak marker on current */}
-      <circle cx={x(4)} cy={y(100)} r="4" fill={GOLD} />
-      {/* month labels */}
-      {months.map((m, i) => (
-        <text
-          key={m}
-          x={x(i)}
-          y={H - 14}
-          textAnchor="middle"
-          fontSize="11"
-          fill={axis}
-        >
-          {m}
-        </text>
-      ))}
-    </svg>
+    <TrueLineChart
+      ariaLabel="Conversion value through the holiday season, this period versus the prior period, indexed to the peak"
+      series={[
+        { values: current, label: "This\nseason", color: GOLD, width: 3 },
+        { values: prior, label: "Prior\nseason", color: "#9aa6ad", dash: "5 4" },
+      ]}
+      yMin={0}
+      yMax={105}
+      yTicks={[0, 50, 100]}
+      gap={[0, 1]}
+      xTicks={months.map((m, i) => ({ x: i, label: m }))}
+    />
   );
 }
 
@@ -1516,25 +1532,7 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
                 >
                   Leads per store vs. cost per lead · indexed to 2023 average
                 </div>
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 18,
-                    marginBottom: 8,
-                    fontFamily: "'DM Sans', sans-serif",
-                    fontSize: "0.74rem",
-                  }}
-                >
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, color: MEDIUM }}>
-                    <span style={{ width: 16, height: 2.5, background: GOLD, display: "inline-block" }} />
-                    Leads per store
-                  </span>
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, color: LIGHT_TEXT }}>
-                    <span style={{ width: 16, height: 0, borderTop: "2px dashed #9aa6ad", display: "inline-block" }} />
-                    Cost per lead
-                  </span>
-                </div>
-                <ScaleUpChart leads={DRYBAR_SCALEUP.leads} cpl={DRYBAR_SCALEUP.cpl} maxV={DRYBAR_SCALEUP.maxV} yearTicks={DRYBAR_SCALEUP.yearTicks} />
+<ScaleUpChart leads={DRYBAR_SCALEUP.leads} cpl={DRYBAR_SCALEUP.cpl} maxV={DRYBAR_SCALEUP.maxV} yearTicks={DRYBAR_SCALEUP.yearTicks} />
                 <div
                   style={{
                     fontFamily: "'DM Sans', sans-serif",
@@ -1572,25 +1570,7 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
                 >
                   Leads per store vs. cost per lead · indexed to 2023 average
                 </div>
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 18,
-                    marginBottom: 8,
-                    fontFamily: "'DM Sans', sans-serif",
-                    fontSize: "0.74rem",
-                  }}
-                >
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, color: MEDIUM }}>
-                    <span style={{ width: 16, height: 2.5, background: GOLD, display: "inline-block" }} />
-                    Leads per store
-                  </span>
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, color: LIGHT_TEXT }}>
-                    <span style={{ width: 16, height: 0, borderTop: "2px dashed #9aa6ad", display: "inline-block" }} />
-                    Cost per lead
-                  </span>
-                </div>
-                <ScaleUpChart leads={RADIANT_SCALEUP.leads} cpl={RADIANT_SCALEUP.cpl} maxV={RADIANT_SCALEUP.maxV} yearTicks={RADIANT_SCALEUP.yearTicks} />
+<ScaleUpChart leads={RADIANT_SCALEUP.leads} cpl={RADIANT_SCALEUP.cpl} maxV={RADIANT_SCALEUP.maxV} yearTicks={RADIANT_SCALEUP.yearTicks} />
                 <div
                   style={{
                     fontFamily: "'DM Sans', sans-serif",
@@ -1628,25 +1608,7 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
                 >
                   Studios in program vs. per-studio leads · indexed to start
                 </div>
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 18,
-                    marginBottom: 8,
-                    fontFamily: "'DM Sans', sans-serif",
-                    fontSize: "0.74rem",
-                  }}
-                >
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, color: MEDIUM }}>
-                    <span style={{ width: 16, height: 2.5, background: GOLD, display: "inline-block" }} />
-                    Leads per studio
-                  </span>
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, color: LIGHT_TEXT }}>
-                    <span style={{ width: 16, height: 0, borderTop: "2px dashed #9aa6ad", display: "inline-block" }} />
-                    Studios in program
-                  </span>
-                </div>
-                <ResilienceChart />
+<ResilienceChart />
                 <div
                   style={{
                     fontFamily: "'DM Sans', sans-serif",
@@ -1684,25 +1646,7 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
                 >
                   Leads vs. cost per lead · indexed to launch month
                 </div>
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 18,
-                    marginBottom: 8,
-                    fontFamily: "'DM Sans', sans-serif",
-                    fontSize: "0.74rem",
-                  }}
-                >
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, color: MEDIUM }}>
-                    <span style={{ width: 16, height: 2.5, background: GOLD, display: "inline-block" }} />
-                    Leads
-                  </span>
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, color: LIGHT_TEXT }}>
-                    <span style={{ width: 16, height: 0, borderTop: "2px dashed #9aa6ad", display: "inline-block" }} />
-                    Cost per lead
-                  </span>
-                </div>
-                <LaunchChart />
+<LaunchChart />
                 <div
                   style={{
                     fontFamily: "'DM Sans', sans-serif",
@@ -1740,25 +1684,7 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
                 >
                   Activations + upgrades per store / month · 2024
                 </div>
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 18,
-                    marginBottom: 8,
-                    fontFamily: "'DM Sans', sans-serif",
-                    fontSize: "0.74rem",
-                  }}
-                >
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, color: MEDIUM }}>
-                    <span style={{ width: 16, height: 2.5, background: GOLD, display: "inline-block" }} />
-                    Participating stores
-                  </span>
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, color: LIGHT_TEXT }}>
-                    <span style={{ width: 16, height: 0, borderTop: "2px dashed #9aa6ad", display: "inline-block" }} />
-                    Non-participating
-                  </span>
-                </div>
-                <ComparisonChart />
+<ComparisonChart />
                 <div
                   style={{
                     fontFamily: "'DM Sans', sans-serif",
@@ -1796,25 +1722,7 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
                 >
                   Conversion value · holiday season
                 </div>
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 18,
-                    marginBottom: 8,
-                    fontFamily: "'DM Sans', sans-serif",
-                    fontSize: "0.74rem",
-                  }}
-                >
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, color: MEDIUM }}>
-                    <span style={{ width: 16, height: 2.5, background: GOLD, display: "inline-block" }} />
-                    This period
-                  </span>
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, color: LIGHT_TEXT }}>
-                    <span style={{ width: 16, height: 0, borderTop: "2px dashed #9aa6ad", display: "inline-block" }} />
-                    Prior period
-                  </span>
-                </div>
-                <SeasonalChart />
+<SeasonalChart />
                 <div
                   style={{
                     fontFamily: "'DM Sans', sans-serif",
