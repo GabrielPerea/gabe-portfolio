@@ -20,19 +20,20 @@ const agencyCaseStudies = [
     tag: "Franchise · Healthcare · Turnaround",
     slug: "chiropractic-turnaround",
     title: "Co-led the turnaround of a national chiropractic account",
-    chips: ["Leadership transition", "Account rebuild", "Attribution study"],
+    chips: ["Leadership transition", "Account rebuild", "Matched-clinic read"],
     challenge:
-      "A leadership transition left the team gutted - from five people down to two - just as the account was sliding (leads falling, cost per lead climbing) and corporate moved a large share of locations to a competing agency (participating clinics dropped from ~940 to ~680). Shianne Ybarra and I took on the turnaround together.",
+      "A leadership transition left the team gutted - from five people down to two - just as the account was sliding (leads falling, cost per lead climbing) and corporate moved a large share of locations to a competing agency (participating clinics dropped by more than a quarter). Shianne Ybarra and I took on the turnaround together.",
     actions: [
-      "Rebuilt the paid search account structure from the ground up",
+      "Rebuilt the paid search account structure - new ad groups, bid targets and broad match - rolled out in batches from September to December 2025",
       "Reconfigured Performance Max to optimize for store visits instead of lead forms, which had been generating spam through Discovery placements and cannibalizing Search",
-      "Won clinics back into the program and grew per-clinic lead volume as the new structure matured over the following two quarters",
-      "Validated the gains with an attribution study that separated true lift from leads being recredited between channels",
+      "Mapped which ad groups actually produce patients: Google showed a near-identical cost per conversion across non-brand ad groups, while cost per new patient varied almost 2x",
+      "Won 16% more clinics back onto Search from the July 2025 low",
+      "Measured the result against matched clinics and with a February tracking change removed, so the gains hold up without it",
     ],
     results: [
-      { metric: "+19%", label: "Leads per clinic, year over year (attribution-adjusted)" },
-      { metric: "+20%", label: "New patients per clinic, year over year (attribution-adjusted)" },
-      { metric: "+18%", label: "Clinics won back into the program (684 → 806)" },
+      { metric: "+14 pts", label: "Leads-per-clinic growth vs. the same dates a year earlier (508 matched clinics, after the rebuild)" },
+      { metric: "−11 pts", label: "Cost per lead on the same matched-clinic comparison" },
+      { metric: "+8%", label: "Leads per clinic, first year vs. the year before (tracking change removed)" },
     ],
     chart: "turnaround",
     featured: true,
@@ -53,7 +54,7 @@ const agencyCaseStudies = [
     results: [
       { metric: "+22%", label: "Activations/upgrades per store vs. non-participating (2024)" },
       { metric: "−14%", label: "Cost per lead YoY (2023)" },
-      { metric: "2x", label: "Per-store advantage grew vs. 2022 (~10 → ~20/store/mo)" },
+      { metric: "2x", label: "Per-store advantage roughly doubled vs. 2022" },
     ],
     chart: "comparison",
     featured: true,
@@ -69,15 +70,34 @@ const agencyCaseStudies = [
       "Built campaign architecture, conversion tracking, and budget pacing from the ground up",
       "Launched Search and PMax campaigns aligned with location-level performance",
       "Iterated on creative, bidding, and audience strategy month over month",
-      "Scaled the program across new locations without diluting per-location lead volume",
+      "Scaled from about 17 to 24 studios a month while bringing cost per lead down at established studios",
+      "Launched a separate medical account in January 2026, which has added 700+ new guests",
     ],
     results: [
-      { metric: "5,284", label: "New guests in the first 13 months" },
-      { metric: "−37%", label: "Cost per lead, launch month vs. month 13" },
-      { metric: "+41%", label: "Monthly lead volume, year over year" },
+      { metric: "5,000+", label: "New guests in the first 13 months" },
+      { metric: "−13%", label: "Cost per lead at established studios, Jul–Nov vs. a year earlier" },
+      { metric: "+11%", label: "Leads at established studios on less spend, same comparison" },
     ],
     chart: "launch",
     featured: true,
+  },
+  {
+    tag: "Franchise · Fitness · Launch",
+    slug: "barre-launch",
+    title: "Launched national and studio-level Search for a barre fitness franchise",
+    challenge:
+      "A barre fitness franchise joined in 2026 needing a national Search presence and a program individual studios could join, including studios that hadn't opened yet.",
+    actions: [
+      "Coordinated the Search and Social teams on the initial strategy",
+      "Set the parameters for the new-studio-opening program, including budget tiers and estimated results",
+      "Launched national Search in April and the studio program in June",
+      "Built a launch template, so a new studio goes live from a set strategy, a launch SOP and four campaign builders",
+      "Present Search results to the client every month",
+    ],
+    results: [
+      { metric: "2,700+", label: "First classes redeemed across national and studio campaigns" },
+      { metric: "~31", label: "Studios a month on the studio program" },
+    ],
   },
   {
     tag: "Franchise · Personal Care",
@@ -122,7 +142,7 @@ const agencyCaseStudies = [
     slug: "beauty-resilience",
     title: "Held per-studio performance for a beauty franchise as its managed footprint shrank",
     challenge:
-      "Over the engagement, the brand's parent company progressively pulled studios out of the agency-managed program - the managed book shrank from ~240 studios to ~35, driven by the parent's restructuring rather than performance. The goal was to keep the remaining studios performing and improve lead quality as the managed footprint shrank.",
+      "Over the engagement, the brand's parent company progressively pulled studios out of the agency-managed program - the managed book shrank by roughly 85%, driven by the parent's restructuring rather than performance. The goal was to keep the remaining studios performing and improve lead quality as the managed footprint shrank.",
     actions: [
       "Reallocated budgets toward the strongest-performing geos and studios as the program shrank",
       "Refined bidding, negative keyword coverage, and creative to protect efficiency as scale (and algorithmic data density) declined",
@@ -132,7 +152,7 @@ const agencyCaseStudies = [
     results: [
       { metric: "Held", label: "Per-studio lead volume as the managed program shrank ~85%" },
       { metric: "~44%", label: "Lead-to-customer rate, up from ~35% (peaks to 59%)" },
-      { metric: "~$33", label: "CPL in 2026, near 2022's ~$30, on ~87% less monthly spend" },
+      { metric: "~87%", label: "Less monthly spend than 2022, with CPL held within about 11%" },
     ],
     chart: "resilience",
   },
@@ -165,11 +185,12 @@ const agencyCaseStudies = [
       "Built a URL QA script that validates campaign-to-location mapping across hundreds of paid media campaigns",
       "Built a budget recommendation calculator that auto-creates assigned tasks in Monday.com with a ready-to-send script for account managers",
       "Created JavaScript, Make, and Google Sheets automation workflows for QA, pacing, and reporting",
+      "Set up a launch QA board, weekly checks that compare client assignment sheets with live campaigns, and recurring jobs that run as scheduled tasks",
     ],
     results: [
       { metric: "60%", label: "Faster campaign deployment" },
       { metric: "50%", label: "QA workload reduction" },
-      { metric: "800+", label: "Campaigns governed by automated tooling" },
+      { metric: "154", label: "Search and Bing launches through QA since September 2026, none escalated" },
     ],
     featured: true,
   },
@@ -279,35 +300,33 @@ const consultingCaseStudies = [
 
 const analyses = [
   {
-    tag: "Incrementality",
-    title: "Performance Max incrementality across a national chiropractic network",
+    tag: "Second Read",
+    title: "A Performance Max lift that didn't survive a second read",
     description:
-      "A national chiropractic franchise tested Performance Max across a participating group of clinics versus a non-participating control. The analysis isolated PMax's incremental contribution by comparing test vs. control performance, checked for cannibalization by comparing Organic NDC growth across groups (similar rates ruled it out), and used YoY checks to confirm gains exceeded normal seasonality.",
+      "A first read compared Performance Max clinics with the rest of a national chiropractic network and showed paid search leads growing 28 points faster. I reran it on PMax-only clinics against nearby comparison clinics in five markets, counting total leads and new patients instead of paid search alone. The paid search gains were offset by organic and social falling, because PMax calls ring the Search tracking number.",
     findings: [
-      { metric: "+28%", label: "Net lift in Paid Search leads vs. control" },
-      { metric: "+17%", label: "Net lift in NDCs" },
-      { metric: "−9.5%", label: "CPL improvement beyond market trends" },
+      { metric: "Noise", label: "Total leads and new patients vs. comparison clinics, in every market" },
+      { metric: "5 of 5", label: "Markets where paid search leads per dollar trailed the comparison" },
     ],
   },
   {
-    tag: "Experimentation",
-    title: "Sunday schedule restriction and account-wide budget density",
+    tag: "Retest",
+    title: "Retested my own cross-channel finding and reported that it didn't hold",
     description:
-      "A national chiropractic franchise's Google Ads account was running 24-hour Sunday schedules. The test restricted Sundays to an 8 AM-4 PM window. The follow-up analysis revealed something larger than the daypart finding itself: the Google Ads algorithm reallocated the saved Sunday budget into more efficient weekday inventory, lifting overall account performance.",
+      "In 2025 I reported that Search new patients rose about 8% when Meta campaigns were running. This year I reran it on every location and 395 Meta on/off events. A separate 26-clinic test that controlled for spend also couldn't be told apart from zero. I reported the correction to the team.",
     findings: [
-      { metric: "25%", label: "Sunday CPL improvement" },
-      { metric: "+43%", label: "Increase in total monthly leads" },
-      { metric: "−27%", label: "Overall account CPL reduction" },
+      { metric: "395", label: "Meta on/off events tested across every location" },
+      { metric: "+3%", label: "Search new-patient estimate, with a range that includes zero" },
     ],
   },
   {
-    tag: "Cross-Channel Measurement",
-    title: "Social activity correlates with measurable lift in Search performance",
+    tag: "Attribution",
+    title: "Sized a tracking change before it became the headline",
     description:
-      "Performance data across channels for a national franchise account revealed a consistent pattern between Social campaign activity and Search efficiency. In windows where Social was active, Search produced both more new customer leads and lower CPLs - the kind of holistic signal single-channel reporting tends to hide.",
+      "In February, adding the paid tracking number to about 790 clinics' Business Profiles moved ad calls from Organic to Search credit, and reported leads per clinic jumped in a single month. I estimated the monthly shift per clinic and removed it, so our results could be read with and without it. It cut our own headline by two thirds.",
     findings: [
-      { metric: "+8%", label: "Increase in new customer leads during Social-active windows" },
-      { metric: "−6%", label: "Reduction in Search CPL during the same windows" },
+      { metric: "+25%", label: "Leads per clinic over the year, as reported" },
+      { metric: "+8%", label: "The same comparison with the tracking change removed" },
     ],
   },
 ];
@@ -796,31 +815,40 @@ function KeywordChart() {
 
 // Turnaround - leads recover to record highs while clinic count stays below peak (real TJ data, anonymized)
 function TurnaroundChart() {
-  // Leads are attribution-adjusted from Feb 2026 onward: -4 leads/clinic that the
-  // Feb GBP work caused to be reattributed from Organic (per impact study). Data through Jul 2026.
-  const leads = [100, 88, 94, 89, 81, 89, 94, 99, 86, 73, 71, 68, 73, 77, 83, 80, 80, 85, 89, 109, 107, 97, 101, 96];
-  const clinics = [100, 100, 101, 101, 101, 102, 103, 103, 97, 79, 80, 75, 77, 80, 83, 85, 87, 87, 87, 92, 94, 90, 94, 88];
-  const tookLead = 12; // Aug 2025
-  const yearTicks = [{ i: 0, label: "Aug 2024" }, { i: 12, label: "Aug 2025" }, { i: 23, label: "Jul 2026", anchor: "end" }];
+  // Leads per clinic by month, Feb 2026 tracking change removed, indexed to Aug 2024 = 100.
+  // Source: annual review workbook method, monthly series verified Dec 2026.
+  const months = ["Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"];
+  const prior = [100, 88.3, 94.6, 88.9, 81.1, 88.1, 93.5, 98.0, 90.1, 93.8, 89.3, 91.8]; // Aug 2024 - Jul 2025
+  const year1 = [96.3, 97.1, 101.6, 95.3, 93.2, 97.0, 100.7, 105.3, 104.3, 98.2, 98.5, 98.9]; // Aug 2025 - Jul 2026
+  const year2 = [103.4, 99.2, 93.9, 89.2]; // Aug 2026 - Nov 2026
 
-  const W = 600;
-  const H = 262;
-  const padL = 30;
+  // Narrower drawing on phones keeps the text legible once the svg is scaled down
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const check = () => setNarrow(window.innerWidth < 640);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+  const W = narrow ? 330 : 600;
+  const H = narrow ? 240 : 270;
+  const fs = narrow ? 12 : 11;
+  const padL = 34;
   const padR = 16;
-  const padT = 26;
+  const padT = 28;
   const padB = 34;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
-  const maxV = 140;
-  const n = leads.length;
+  const minV = 75;
+  const maxV = 110;
 
-  const x = (i) => padL + (i / (n - 1)) * plotW;
-  const y = (v) => padT + plotH - (v / maxV) * plotH;
+  const x = (i) => padL + (i / (months.length - 1)) * plotW;
+  const y = (v) => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
   const toPath = (arr) =>
     arr.map((v, i) => `${i === 0 ? "M" : "L"} ${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
 
   const axis = "#9a958c";
-  const clinicColor = "#9aa6ad";
+  const priorColor = "#9aa6ad";
 
   return (
     <svg
@@ -828,31 +856,31 @@ function TurnaroundChart() {
       width="100%"
       style={{ display: "block", fontFamily: "'DM Sans', sans-serif" }}
       role="img"
-      aria-label="Leads and participating clinics before and after taking lead, indexed to start"
+      aria-label="Leads per clinic by month: the first year on the new strategy ran above the year before in 11 of 12 months; since August 2026 results are mixed"
     >
-      <line x1={padL} y1={y(100)} x2={W - padR} y2={y(100)} stroke={axis} strokeWidth="1" opacity="0.25" strokeDasharray="2 3" />
-      <text x={padL - 6} y={y(100) + 3} textAnchor="end" fontSize="9" fill={axis}>100</text>
-      {/* Sep-Dec 2025 search structure rollout band */}
-      <rect x={x(13)} y={padT} width={x(16) - x(13)} height={plotH} fill={GOLD} opacity="0.09" />
-      {/* took lead marker (behind lines) */}
-      <line x1={x(tookLead)} y1={padT - 4} x2={x(tookLead)} y2={padT + plotH} stroke={GOLD} strokeWidth="1.5" strokeDasharray="3 3" opacity="0.65" />
-      {/* Feb 2026 GBP optimizations marker (behind lines) */}
-      <line x1={x(18)} y1={padT - 4} x2={x(18)} y2={padT + plotH} stroke={clinicColor} strokeWidth="1.5" strokeDasharray="3 3" opacity="0.7" />
-      {/* participating clinics - dashed gray */}
-      <path d={toPath(clinics)} fill="none" stroke={clinicColor} strokeWidth="2" strokeDasharray="5 4" />
-      {/* leads - solid gold */}
-      <path d={toPath(leads)} fill="none" stroke={GOLD} strokeWidth="2.5" />
-      {/* annotation labels (on top) */}
-      <text x={x(tookLead)} y={padT - 10} textAnchor="middle" fontSize="9.5" fill={GOLD} fontWeight="600">Took lead</text>
-      <text x={(x(13) + x(16)) / 2} y={padT + plotH - 74} textAnchor="middle" fontSize="9" fill={LIGHT_TEXT}>New search</text>
-      <text x={(x(13) + x(16)) / 2} y={padT + plotH - 63} textAnchor="middle" fontSize="9" fill={LIGHT_TEXT}>structure</text>
-      <text x={(x(13) + x(16)) / 2} y={padT + plotH - 52} textAnchor="middle" fontSize="9" fill={LIGHT_TEXT}>(batched, Sep–Dec)</text>
-      <text x={x(18)} y={padT - 10} textAnchor="middle" fontSize="9.5" fill={NAVY_LIGHT} fontWeight="600">GBP optimizations</text>
-      {yearTicks.map((t) => (
-        <text key={t.label} x={x(t.i)} y={H - 14} textAnchor={t.anchor || "middle"} fontSize="10" fill={axis}>
-          {t.label}
-        </text>
+      {[80, 90, 100, 110].map((v) => (
+        <g key={v}>
+          <line x1={padL} y1={y(v)} x2={W - padR} y2={y(v)} stroke={axis} strokeWidth="1" opacity={v === 100 ? 0.3 : 0.14} strokeDasharray={v === 100 ? "2 3" : undefined} />
+          <text x={padL - 6} y={y(v) + 3.5} textAnchor="end" fontSize={fs} fill={axis}>{v}</text>
+        </g>
       ))}
+      {/* Sep-Dec 2025 structure rollout */}
+      <rect x={x(1)} y={padT} width={x(4) - x(1)} height={plotH} fill={GOLD} opacity="0.09" />
+      <text x={narrow ? x(1) : (x(1) + x(4)) / 2} y={padT - 10} textAnchor={narrow ? "start" : "middle"} fontSize={fs} fill={LIGHT_TEXT}>{narrow ? "New structure (Sep–Dec 2025)" : "New structure rolled out (Sep–Dec 2025)"}</text>
+      {/* year before */}
+      <path d={toPath(prior)} fill="none" stroke={priorColor} strokeWidth="2" strokeDasharray="5 4" />
+      {/* first year on the new strategy */}
+      <path d={toPath(year1)} fill="none" stroke={GOLD} strokeWidth="2.75" />
+      {/* since Aug 2026 */}
+      <path d={toPath(year2)} fill="none" stroke={NAVY_LIGHT} strokeWidth="2" strokeDasharray="2 3" />
+      {year2.map((v, i) => (
+        <circle key={i} cx={x(i)} cy={y(v)} r="3.5" fill="#fff" stroke={NAVY_LIGHT} strokeWidth="1.75" />
+      ))}
+      {months.map((m, i) =>
+        (narrow ? i % 3 === 0 : i % 2 === 0) ? (
+          <text key={m} x={x(i)} y={H - 12} textAnchor={i === 0 ? "start" : "middle"} fontSize={fs} fill={axis}>{m}</text>
+        ) : null
+      )}
     </svg>
   );
 }
@@ -995,10 +1023,16 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
         ref={cardRef}
         id={study.slug}
         role="button"
+        className="case-card"
         tabIndex={0}
         aria-expanded={expanded}
-        onClick={toggle}
+        onClick={(e) => {
+          // links inside the card (e.g. a credited colleague) should not toggle it
+          if (e.target.closest && e.target.closest("a")) return;
+          toggle();
+        }}
         onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             toggle();
@@ -1099,6 +1133,7 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
                   fontSize: featured ? "1.7rem" : "1.25rem",
                   color: NAVY,
                   fontWeight: 400,
+                  whiteSpace: "nowrap",
                 }}
               >
                 {r.metric}
@@ -1321,24 +1356,29 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
                     fontWeight: 500,
                   }}
                 >
-                  Leads vs. participating clinics · indexed to start
+                  Leads per clinic by month · tracking change removed · Aug 2024 = 100
                 </div>
                 <div
                   style={{
                     display: "flex",
-                    gap: 18,
+                    flexWrap: "wrap",
+                    gap: "6px 18px",
                     marginBottom: 8,
                     fontFamily: "'DM Sans', sans-serif",
                     fontSize: "0.74rem",
                   }}
                 >
                   <span style={{ display: "flex", alignItems: "center", gap: 6, color: MEDIUM }}>
-                    <span style={{ width: 16, height: 2.5, background: GOLD, display: "inline-block" }} />
-                    Leads
+                    <span style={{ width: 16, height: 3, background: GOLD, display: "inline-block" }} />
+                    First year on the new strategy
                   </span>
                   <span style={{ display: "flex", alignItems: "center", gap: 6, color: LIGHT_TEXT }}>
                     <span style={{ width: 16, height: 0, borderTop: "2px dashed #9aa6ad", display: "inline-block" }} />
-                    Participating clinics
+                    Year before
+                  </span>
+                  <span style={{ display: "flex", alignItems: "center", gap: 6, color: LIGHT_TEXT }}>
+                    <span style={{ width: 16, height: 0, borderTop: `2px dotted ${NAVY_LIGHT}`, display: "inline-block" }} />
+                    Since Aug 2026
                   </span>
                 </div>
                 <TurnaroundChart />
@@ -1351,7 +1391,7 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
                     marginTop: 4,
                   }}
                 >
-                  Both fell as clinics moved to a competing agency. We rebuilt the search structure in batches (Sep–Dec 2025); in February 2026,{" "}
+                  The first year on the new strategy ran above the year before in 11 of 12 months, about 8% higher on average. Since August 2026 it has been mixed: ahead in August and September, behind in October and November. In February 2026,{" "}
                   <a
                     href="https://www.linkedin.com/in/shianne-ybarra-a62856191/"
                     target="_blank"
@@ -1360,7 +1400,7 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
                   >
                     Shianne Ybarra
                   </a>{" "}
-                  designed account-wide Google Business Profile optimizations that the specialist team executed. The leads line here is attribution-adjusted: reported Search leads jumped more steeply, but much of that was volume correctly reattributed from Organic, so this shows the true net lift of roughly 19% per clinic year over year. Through July 2026, adjusted lead volume held near the pre-decline baseline on roughly 12% fewer clinics.
+                  designed Business Profile updates across about 790 clinics that the specialist team executed. Part of that work added the paid tracking number, so ad calls once credited to Organic now credit Search. This chart takes that shift out.
                 </div>
               </div>
             )}
@@ -1584,7 +1624,7 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
                     marginTop: 4,
                   }}
                 >
-                  Leads climbed while cost per lead fell. Indexed to launch = 100.
+                  Network-wide leads and cost per lead over the first 13 months, indexed to launch = 100. Budget was pulled back after the December peak.
                 </div>
               </div>
             )}
@@ -1714,18 +1754,6 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
           </div>
         )}
 
-        {!expanded && (
-          <div
-            style={{
-              fontFamily: "'DM Sans', sans-serif",
-              fontSize: "0.75rem",
-              color: LIGHT_TEXT,
-              marginTop: 12,
-            }}
-          >
-            Click to expand →
-          </div>
-        )}
       </div>
     </FadeIn>
   );
@@ -1825,7 +1853,7 @@ export default function Portfolio() {
 
   return (
     <div style={{ background: BG, minHeight: "100vh", fontFamily: "'DM Sans', sans-serif" }}>
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&display=swap');
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         html { scroll-behavior: smooth; }
@@ -1833,6 +1861,19 @@ export default function Portfolio() {
         @keyframes fadeDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
         ::selection { background: ${NAVY}; color: ${GOLD}; }
+
+        .case-card[aria-expanded="false"]:hover {
+          border-color: ${NAVY_LIGHT} !important;
+          box-shadow: 0 6px 20px rgba(0,0,0,0.07) !important;
+        }
+        a:focus-visible, button:focus-visible, [role="button"]:focus-visible, [tabindex]:focus-visible {
+          outline: 2px solid ${GOLD};
+          outline-offset: 3px;
+          border-radius: 6px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+        }
 
         @media (max-width: 768px) {
           .desktop-nav { display: none !important; }
@@ -1850,7 +1891,7 @@ export default function Portfolio() {
           .mobile-toggle { display: none !important; }
           .mobile-menu { display: none !important; }
         }
-      `}</style>
+      ` }} />
 
       {/* ── Navigation ────────────────────────────────────── */}
       <nav
@@ -2221,7 +2262,7 @@ export default function Portfolio() {
                 marginBottom: 36,
               }}
             >
-              I like digging past platform-reported performance to understand what actually caused a result - controlled tests, incrementality checks, and cross-channel reads on a national chiropractic network.
+              I like digging past platform-reported performance to understand what actually caused a result. All three of these are from a national chiropractic network in 2026, and two of them corrected a favorable first read.
             </p>
           </FadeIn>
 
