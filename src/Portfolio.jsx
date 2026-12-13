@@ -323,10 +323,10 @@ const analyses = [
     tag: "Attribution",
     title: "Sized a tracking change before it became the headline",
     description:
-      "In February, adding the paid tracking number to about 790 clinics' Business Profiles moved ad calls from Organic to Search credit, and reported leads per clinic jumped in a single month. I estimated the monthly shift per clinic and removed it, so our results could be read with and without it. It cut our own headline by two thirds.",
+      "In February, adding the paid tracking number to about 790 clinics' Business Profiles moved ad calls from Organic to Search credit, and reported leads per clinic jumped in a single month. I estimated the monthly shift per clinic and removed it, so our results could be read with and without it. The team's analysis also credited the cleaner data with extra lift through better bidding, so the conservative figure may understate the real gain.",
     findings: [
       { metric: "+25%", label: "Leads per clinic over the year, as reported" },
-      { metric: "+8%", label: "The same comparison with the tracking change removed" },
+      { metric: "+8%", label: "The same comparison with the full shift removed, the conservative read" },
     ],
   },
 ];
@@ -375,6 +375,29 @@ const career = [
 ];
 
 // ─── Hooks ───────────────────────────────────────────────────
+
+// Measures an element's width so an svg can be drawn at 1:1 pixels instead of being scaled
+function useMeasuredWidth(fallback) {
+  const ref = useRef(null);
+  const [width, setWidth] = useState(fallback);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      const w = Math.round(el.getBoundingClientRect().width);
+      if (w > 0) setWidth(Math.max(280, w));
+    };
+    update();
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(update);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  return [ref, width];
+}
 
 function useInView(threshold = 0.15) {
   const ref = useRef(null);
@@ -815,73 +838,138 @@ function KeywordChart() {
 
 // Turnaround - leads recover to record highs while clinic count stays below peak (real TJ data, anonymized)
 function TurnaroundChart() {
-  // Leads per clinic by month, Feb 2026 tracking change removed, indexed to Aug 2024 = 100.
-  // Source: annual review workbook method, monthly series verified Dec 2026.
+  // Leads per clinic by month, Feb 2026 tracking shift removed (workbook estimate), Aug 2024 = 100.
   const months = ["Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"];
   const prior = [100, 88.3, 94.6, 88.9, 81.1, 88.1, 93.5, 98.0, 90.1, 93.8, 89.3, 91.8]; // Aug 2024 - Jul 2025
   const year1 = [96.3, 97.1, 101.6, 95.3, 93.2, 97.0, 100.7, 105.3, 104.3, 98.2, 98.5, 98.9]; // Aug 2025 - Jul 2026
-  const year2 = [103.4, 99.2, 93.9, 89.2]; // Aug 2026 - Nov 2026
 
-  // Narrower drawing on phones keeps the text legible once the svg is scaled down
-  const [narrow, setNarrow] = useState(false);
-  useEffect(() => {
-    const check = () => setNarrow(window.innerWidth < 640);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
-  const W = narrow ? 330 : 600;
-  const H = narrow ? 240 : 270;
-  const fs = narrow ? 12 : 11;
+  const [wrapRef, W] = useMeasuredWidth(600);
+  const compact = W < 520;
+  const H = compact ? 230 : 260;
   const padL = 34;
-  const padR = 16;
-  const padT = 28;
-  const padB = 34;
+  const padR = compact ? 62 : 74;
+  const padT = 36;
+  const padB = 30;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
-  const minV = 75;
-  const maxV = 110;
+  const minV = 78;
+  const maxV = 108;
+  const n = months.length;
 
-  const x = (i) => padL + (i / (months.length - 1)) * plotW;
+  const x = (i) => padL + (i / (n - 1)) * plotW;
   const y = (v) => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
   const toPath = (arr) =>
     arr.map((v, i) => `${i === 0 ? "M" : "L"} ${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
 
+  // Shade the gap only where the first year is above the year before
+  const runs = [];
+  let run = null;
+  for (let i = 0; i < n; i++) {
+    const d = year1[i] - prior[i];
+    if (d >= 0) {
+      if (!run) {
+        run = [];
+        if (i > 0) {
+          const dp = year1[i - 1] - prior[i - 1];
+          const t = dp / (dp - d);
+          const v = prior[i - 1] + (prior[i] - prior[i - 1]) * t;
+          run.push({ i: i - 1 + t, top: v, bot: v });
+        }
+      }
+      run.push({ i, top: year1[i], bot: prior[i] });
+    } else if (run) {
+      const dp = year1[i - 1] - prior[i - 1];
+      const t = dp / (dp - d);
+      const v = prior[i - 1] + (prior[i] - prior[i - 1]) * t;
+      run.push({ i: i - 1 + t, top: v, bot: v });
+      runs.push(run);
+      run = null;
+    }
+  }
+  if (run) runs.push(run);
+  const areaPath = (pts) =>
+    pts.map((p, k) => `${k === 0 ? "M" : "L"} ${x(p.i).toFixed(1)} ${y(p.top).toFixed(1)}`).join(" ") +
+    " " +
+    [...pts].reverse().map((p) => `L ${x(p.i).toFixed(1)} ${y(p.bot).toFixed(1)}`).join(" ") +
+    " Z";
+
   const axis = "#9a958c";
-  const priorColor = "#9aa6ad";
+  const grayLine = "#9aa6ad";
+  const goldText = "#b4740d";
+  const grayText = "#7f8b93";
+
+  let yGold = y(year1[n - 1]);
+  let yGray = y(prior[n - 1]);
+  if (Math.abs(yGold - yGray) < 16) {
+    const mid = (yGold + yGray) / 2;
+    yGold = mid - 8;
+    yGray = mid + 8;
+  }
+  const peak = 4; // December: the label sits inside the gap without crossing either line
 
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      width="100%"
-      style={{ display: "block", fontFamily: "'DM Sans', sans-serif" }}
-      role="img"
-      aria-label="Leads per clinic by month: the first year on the new strategy ran above the year before in 11 of 12 months; since August 2026 results are mixed"
-    >
-      {[80, 90, 100, 110].map((v) => (
-        <g key={v}>
-          <line x1={padL} y1={y(v)} x2={W - padR} y2={y(v)} stroke={axis} strokeWidth="1" opacity={v === 100 ? 0.3 : 0.14} strokeDasharray={v === 100 ? "2 3" : undefined} />
-          <text x={padL - 6} y={y(v) + 3.5} textAnchor="end" fontSize={fs} fill={axis}>{v}</text>
-        </g>
-      ))}
-      {/* Sep-Dec 2025 structure rollout */}
-      <rect x={x(1)} y={padT} width={x(4) - x(1)} height={plotH} fill={GOLD} opacity="0.09" />
-      <text x={narrow ? x(1) : (x(1) + x(4)) / 2} y={padT - 10} textAnchor={narrow ? "start" : "middle"} fontSize={fs} fill={LIGHT_TEXT}>{narrow ? "New structure (Sep–Dec 2025)" : "New structure rolled out (Sep–Dec 2025)"}</text>
-      {/* year before */}
-      <path d={toPath(prior)} fill="none" stroke={priorColor} strokeWidth="2" strokeDasharray="5 4" />
-      {/* first year on the new strategy */}
-      <path d={toPath(year1)} fill="none" stroke={GOLD} strokeWidth="2.75" />
-      {/* since Aug 2026 */}
-      <path d={toPath(year2)} fill="none" stroke={NAVY_LIGHT} strokeWidth="2" strokeDasharray="2 3" />
-      {year2.map((v, i) => (
-        <circle key={i} cx={x(i)} cy={y(v)} r="3.5" fill="#fff" stroke={NAVY_LIGHT} strokeWidth="1.75" />
-      ))}
-      {months.map((m, i) =>
-        (narrow ? i % 3 === 0 : i % 2 === 0) ? (
-          <text key={m} x={x(i)} y={H - 12} textAnchor={i === 0 ? "start" : "middle"} fontSize={fs} fill={axis}>{m}</text>
-        ) : null
-      )}
-    </svg>
+    <div ref={wrapRef} style={{ width: "100%" }}>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        width="100%"
+        style={{ display: "block", fontFamily: "'DM Sans', sans-serif" }}
+        role="img"
+        aria-label="Leads per clinic by month: the first year on the new strategy ran above the year before in 11 of 12 months, about 8% higher on average"
+      >
+        {[80, 90, 100].map((v) => (
+          <g key={v}>
+            <line
+              x1={padL}
+              y1={y(v)}
+              x2={x(n - 1)}
+              y2={y(v)}
+              stroke={axis}
+              strokeWidth="1"
+              opacity={v === 100 ? 0.35 : 0.15}
+              strokeDasharray={v === 100 ? "2 3" : undefined}
+            />
+            <text x={padL - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill={axis}>{v}</text>
+          </g>
+        ))}
+
+        {/* Sep-Dec 2025 structure rollout */}
+        <path
+          d={`M ${x(1)} ${padT - 9} V ${padT - 14} H ${x(4)} V ${padT - 9}`}
+          fill="none"
+          stroke="#cfc9be"
+          strokeWidth="1"
+        />
+        <text x={(x(1) + x(4)) / 2} y={padT - 19} textAnchor="middle" fontSize="11" fill={LIGHT_TEXT}>
+          {compact ? "New structure" : "New structure rolled out"}
+        </text>
+
+        {runs.map((pts, k) => (
+          <path key={k} d={areaPath(pts)} fill={GOLD} opacity="0.16" />
+        ))}
+        <path d={toPath(prior)} fill="none" stroke={grayLine} strokeWidth="2" strokeDasharray="5 4" />
+        <path d={toPath(year1)} fill="none" stroke={GOLD} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+
+        <text
+          x={x(peak)}
+          y={y((year1[peak] + prior[peak]) / 2 - (compact ? 3 : 1.5)) + 4}
+          textAnchor="middle"
+          fontSize="12"
+          fontWeight="600"
+          fill={goldText}
+        >
+          {compact ? "+8%" : "+8% avg."}
+        </text>
+
+        <text x={x(n - 1) + 8} y={yGold + 4} fontSize="12" fontWeight="600" fill={goldText}>2025–26</text>
+        <text x={x(n - 1) + 8} y={yGray + 4} fontSize="12" fill={grayText}>2024–25</text>
+
+        {months.map((m, i) =>
+          !compact || i % 3 === 0 ? (
+            <text key={m} x={x(i)} y={H - 9} textAnchor="middle" fontSize="11" fill={axis}>{m}</text>
+          ) : null
+        )}
+      </svg>
+    </div>
   );
 }
 
@@ -1356,30 +1444,17 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
                     fontWeight: 500,
                   }}
                 >
-                  Leads per clinic by month · tracking change removed · Aug 2024 = 100
+                  Leads per clinic · first year on the new strategy vs. the year before
                 </div>
                 <div
                   style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: "6px 18px",
-                    marginBottom: 8,
                     fontFamily: "'DM Sans', sans-serif",
-                    fontSize: "0.74rem",
+                    fontSize: "0.72rem",
+                    color: LIGHT_TEXT,
+                    marginBottom: 6,
                   }}
                 >
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, color: MEDIUM }}>
-                    <span style={{ width: 16, height: 3, background: GOLD, display: "inline-block" }} />
-                    First year on the new strategy
-                  </span>
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, color: LIGHT_TEXT }}>
-                    <span style={{ width: 16, height: 0, borderTop: "2px dashed #9aa6ad", display: "inline-block" }} />
-                    Year before
-                  </span>
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, color: LIGHT_TEXT }}>
-                    <span style={{ width: 16, height: 0, borderTop: `2px dotted ${NAVY_LIGHT}`, display: "inline-block" }} />
-                    Since Aug 2026
-                  </span>
+                  Indexed to Aug 2024 = 100, with the February tracking shift removed
                 </div>
                 <TurnaroundChart />
                 <div
@@ -1391,7 +1466,7 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
                     marginTop: 4,
                   }}
                 >
-                  The first year on the new strategy ran above the year before in 11 of 12 months, about 8% higher on average. Since August 2026 it has been mixed: ahead in August and September, behind in October and November. In February 2026,{" "}
+                  The first year on the new strategy ran above the year before in 11 of 12 months, about 8% higher on average. In February 2026,{" "}
                   <a
                     href="https://www.linkedin.com/in/shianne-ybarra-a62856191/"
                     target="_blank"
@@ -1400,7 +1475,7 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
                   >
                     Shianne Ybarra
                   </a>{" "}
-                  designed Business Profile updates across about 790 clinics that the specialist team executed. Part of that work added the paid tracking number, so ad calls once credited to Organic now credit Search. This chart takes that shift out.
+                  designed Business Profile updates across about 790 clinics that the specialist team executed. Part of that work added the paid tracking number, so ad calls once credited to Organic now credit Search. This chart removes that shift in full, so it's the conservative read; an internal analysis attributed extra lift to the cleaner data improving Google's bidding. On this estimate, October and November 2026 came in below 2025.
                 </div>
               </div>
             )}
