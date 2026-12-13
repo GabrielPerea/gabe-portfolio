@@ -323,10 +323,10 @@ const analyses = [
     tag: "Attribution",
     title: "Sized a tracking change before it became the headline",
     description:
-      "In February, adding the paid tracking number to about 790 clinics' Business Profiles moved ad calls from Organic to Search credit, and reported leads per clinic jumped in a single month. I estimated the monthly shift per clinic and removed it, so our results could be read with and without it. The team's analysis also credited the cleaner data with extra lift through better bidding, so the conservative figure may understate the real gain.",
+      "In February, adding the paid tracking number to about 790 clinics' Business Profiles moved ad calls from Organic to Search credit, and reported leads per clinic jumped in a single month. I sized the monthly shift per clinic and removed it, so our results could be read with and without it. A first read had credited the change with extra lift through better bidding, but total leads from every source moved the same way year over year before and after February, so that lift didn't hold.",
     findings: [
       { metric: "+25%", label: "Leads per clinic over the year, as reported" },
-      { metric: "+8%", label: "The same comparison with the full shift removed, the conservative read" },
+      { metric: "+8%", label: "The same comparison with the shift removed" },
     ],
   },
 ];
@@ -1475,7 +1475,7 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
                   >
                     Shianne Ybarra
                   </a>{" "}
-                  designed Business Profile updates across about 790 clinics that the specialist team executed. Part of that work added the paid tracking number, so ad calls once credited to Organic now credit Search. This chart removes that shift in full, so it's the conservative read; an internal analysis attributed extra lift to the cleaner data improving Google's bidding. On this estimate, October and November 2026 came in below 2025.
+                  designed Business Profile updates across about 790 clinics that the specialist team executed. Part of that work added the paid tracking number, so ad calls once credited to Organic now credit Search. This chart removes that shift. October and November 2026 came in below the same months of 2025.
                 </div>
               </div>
             )}
@@ -2337,7 +2337,7 @@ export default function Portfolio() {
                 marginBottom: 36,
               }}
             >
-              I like digging past platform-reported performance to understand what actually caused a result. All three of these are from a national chiropractic network in 2026, and two of them corrected a favorable first read.
+              I like digging past platform-reported performance to understand what actually caused a result. All three of these are from a national chiropractic network in 2026, and each one corrected a favorable first read.
             </p>
           </FadeIn>
 
