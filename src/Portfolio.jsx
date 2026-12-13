@@ -26,14 +26,16 @@ const agencyCaseStudies = [
     actions: [
       "Rebuilt the paid search account structure - new ad groups, bid targets and broad match - rolled out in batches from September to December 2025",
       "Reconfigured Performance Max to optimize for store visits instead of lead forms, which had been generating spam through Discovery placements and cannibalizing Search",
-      "Mapped which ad groups actually produce patients: Google showed a near-identical cost per conversion across non-brand ad groups, while cost per new patient varied almost 2x",
-      "Won 16% more clinics back onto Search from the July 2025 low",
-      "Measured the result against matched clinics and with a February tracking change removed, so the gains hold up without it",
+      "Shifted optimization from cost per lead to cost per new patient: Google showed a near-identical cost per conversion across non-brand ad groups, while cost per new patient varied almost 2x",
+      "Corrected conversion values to what each lead type produces - form leads become patients more than twice as often as calls",
+      "Raised pacing from 77% to 83% of budget on 13% more spend per clinic",
+      "Measured the new structure against 508 matched clinics: lead growth ran 13.6 points above the prior-year trend, with CPL 11.3 points lower and pacing 6.2 points higher",
+      "Sized a February tracking change so results read with and without it: with it removed, leads per clinic rose 8% and new patients per clinic 4%",
     ],
     results: [
-      { metric: "+14 pts", label: "Leads-per-clinic growth vs. the same dates a year earlier (508 matched clinics, after the rebuild)" },
-      { metric: "−11 pts", label: "Cost per lead on the same matched-clinic comparison" },
-      { metric: "+8%", label: "Leads per clinic, first year vs. the year before (tracking change removed)" },
+      { metric: "+25%", label: "Leads per clinic, 12 months after vs. 12 before (as reported)" },
+      { metric: "+13%", label: "New patients per clinic, at a flat cost per new patient (as reported)" },
+      { metric: "+16%", label: "Clinics back on Search from the July 2025 low" },
     ],
     chart: "turnaround",
     featured: true,
@@ -44,7 +46,7 @@ const agencyCaseStudies = [
     title: "Proved incremental impact for a national wireless retailer",
     chips: ["Test vs. control", "Store-level measurement", "Multi-year program"],
     challenge:
-      "A national wireless retail franchise ran paid media across a subset of participating store locations, with hundreds of non-participating locations acting as a natural control. The program needed to prove it was driving incremental in-store activations and upgrades, not just spending budget.",
+      "A 160-location national wireless retail franchise ran paid media across a subset of its stores, with the non-participating stores acting as a natural control. The program needed to prove it was driving incremental in-store activations and upgrades, not just spending budget.",
     actions: [
       "Managed paid media across participating locations and measured per-store performance against non-participating stores",
       "Reallocated regional budgets toward high-efficiency markets and away from underperformers",
@@ -75,7 +77,7 @@ const agencyCaseStudies = [
     ],
     results: [
       { metric: "5,000+", label: "New guests in the first 13 months" },
-      { metric: "−13%", label: "Cost per lead at established studios, Jul–Nov vs. a year earlier" },
+      { metric: "−11%", label: "Cost per lead, July–November vs. a year earlier" },
       { metric: "+11%", label: "Leads at established studios on less spend, same comparison" },
     ],
     chart: "launch",
@@ -95,6 +97,7 @@ const agencyCaseStudies = [
       "Present Search results to the client every month",
     ],
     results: [
+      { metric: "3,800+", label: "Leads in the first eight months" },
       { metric: "2,700+", label: "First classes redeemed across national and studio campaigns" },
       { metric: "~31", label: "Studios a month on the studio program" },
     ],
@@ -157,14 +160,14 @@ const agencyCaseStudies = [
     chart: "resilience",
   },
   {
-    tag: "Diagnostic · Bing Ads",
+    tag: "Diagnostic · Microsoft Ads",
     slug: "bing-tracking",
-    title: "Resolved a conversion tracking failure across 400 Bing campaigns that had stumped prior attempts",
+    title: "Partnered to resolve a conversion tracking failure across a 400-campaign Microsoft Ads account",
     challenge:
-      "A national franchise's 400-campaign Bing account had a conversion tracking failure that broke tCPA optimization. Multiple prior escalation attempts had failed to resolve it. Budget pacing had collapsed to roughly 10% of target.",
+      "A national franchise's 400-campaign Microsoft Ads account had a long-standing conversion tracking failure that broke tCPA optimization. Multiple prior escalation attempts had failed to resolve it. Budget pacing had collapsed to roughly 10% of target.",
     actions: [
-      "Performed a deep diagnostic across the conversion tracking pipeline to isolate the root cause",
-      "Rebuilt the tracking implementation to restore reliable signal back to Bing",
+      "Worked through the conversion tracking pipeline with the team to isolate the root cause",
+      "Rebuilt the tracking implementation to restore reliable signal to Microsoft Ads",
       "Re-enabled tCPA optimization across the 400-campaign account",
       "Monitored recovery and adjusted pacing to scale safely back toward target",
     ],
@@ -177,7 +180,7 @@ const agencyCaseStudies = [
     tag: "Operations · Automation",
     slug: "automation",
     title: "Engineered scalable campaign and QA systems for 800+ campaigns",
-    chips: ["Campaign builder", "QA automation", "Budget tooling"],
+    chips: ["Campaign builder", "QA automation", "AI tooling"],
     challenge:
       "Manual campaign builds and QA across a massive franchise network created bottlenecks, errors, and inconsistent deployment standards.",
     actions: [
@@ -185,12 +188,13 @@ const agencyCaseStudies = [
       "Built a URL QA script that validates campaign-to-location mapping across hundreds of paid media campaigns",
       "Built a budget recommendation calculator that auto-creates assigned tasks in Monday.com with a ready-to-send script for account managers",
       "Created JavaScript, Make, and Google Sheets automation workflows for QA, pacing, and reporting",
-      "Set up a launch QA board, weekly checks that compare client assignment sheets with live campaigns, and recurring jobs that run as scheduled tasks",
+      "Built 15 internal tools and 6 scheduled AI tasks the team runs independently, and introduced a unified QA checklist, a launch board and an architecture compliance scorecard live across 21 accounts",
+      "Checked the team's AI-generated analysis against source data before it reached clients, catching and correcting 68+ errors across five projects",
     ],
     results: [
       { metric: "60%", label: "Faster campaign deployment" },
       { metric: "50%", label: "QA workload reduction" },
-      { metric: "154", label: "Search and Bing launches through QA since September 2026, none escalated" },
+      { metric: "154", label: "Search and Microsoft Ads launches through QA since September 2026, none escalated" },
     ],
     featured: true,
   },
@@ -321,7 +325,7 @@ const analyses = [
   },
   {
     tag: "Attribution",
-    title: "Sized a tracking change before it became the headline",
+    title: "Sized a tracking change so results read with and without it",
     description:
       "In February, adding the paid tracking number to about 790 clinics' Business Profiles moved ad calls from Organic to Search credit, and reported leads per clinic jumped in a single month. I sized the monthly shift per clinic and removed it, so our results could be read with and without it. A first read had credited the change with extra lift through better bidding, but total leads from every source moved the same way year over year before and after February, so that lift didn't hold.",
     findings: [
@@ -337,25 +341,34 @@ const toolGroups = [
     items: ["Google Ads", "Performance Max", "Microsoft Ads", "Meta Ads", "LinkedIn Ads", "Google Merchant Center"],
   },
   {
-    heading: "Measurement & Automation",
-    items: ["GA4", "Google Tag Manager", "Looker Studio", "JavaScript (Ads Scripts)", "Make (Integromat)", "Optmyzr", "Google Sheets", "Monday.com"],
+    heading: "Measurement & Analytics",
+    items: ["GA4", "Google Tag Manager", "Looker Studio", "DOMO", "CRM data integration", "Offline conversion tracking", "Controlled analysis & incrementality", "Ad group profitability modeling"],
   },
   {
-    heading: "Strategy",
-    items: ["Incrementality", "Attribution Modeling", "Experimentation", "Budget Forecasting", "Franchise & Multi-Location Scaling", "Cross-Channel Planning"],
+    heading: "Automation & AI",
+    items: ["JavaScript (Ads Scripts)", "Google Sheets", "Make (Integromat)", "Monday.com", "Optmyzr", "Claude", "ChatGPT", "Gemini", "Scheduled AI agents"],
+  },
+  {
+    heading: "Strategy & Leadership",
+    items: ["Cross-channel media planning", "Paid media operations", "Demand generation", "CRO & A/B testing", "Budget forecasting", "Stakeholder management", "Team leadership & training"],
   },
 ];
 
-const alsoTools = ["Ahrefs", "SEMrush", "Screaming Frog", "Whitespark", "Yext", "WordPress"];
+const alsoTools = ["Ahrefs", "SEMrush", "Screaming Frog", "WordPress"];
 
 
 
 const career = [
   {
-    period: "2022 – Present",
-    role: "Sr. Paid Search Strategist",
+    period: "2026 – Present",
+    role: "Sr. Performance Strategist",
     company: "Over the Top Marketing",
     note: "Promoted Jan 2026",
+  },
+  {
+    period: "2022 – 2025",
+    role: "Paid Search Strategist",
+    company: "Over the Top Marketing",
   },
   {
     period: "2020 – 2023",
@@ -1466,7 +1479,7 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
                     marginTop: 4,
                   }}
                 >
-                  The first year on the new strategy ran above the year before in 11 of 12 months, about 8% higher on average. In February 2026,{" "}
+                  With the February tracking shift removed, the first year on the new strategy ran above the year before in 11 of 12 months, about 8% higher on average (25% as reported). In February 2026,{" "}
                   <a
                     href="https://www.linkedin.com/in/shianne-ybarra-a62856191/"
                     target="_blank"
@@ -1475,7 +1488,7 @@ function CaseStudyCard({ study, index, featured = false, compact = false }) {
                   >
                     Shianne Ybarra
                   </a>{" "}
-                  designed Business Profile updates across about 790 clinics that the specialist team executed. Part of that work added the paid tracking number, so ad calls once credited to Organic now credit Search. This chart removes that shift. October and November 2026 came in below the same months of 2025.
+                  designed Business Profile updates across about 790 clinics that the specialist team executed. Part of that work added the paid tracking number, so ad calls once credited to Organic now credit Search. October and November 2026 came in below the same months of 2025.
                 </div>
               </div>
             )}
@@ -2117,7 +2130,7 @@ export default function Portfolio() {
                 fontWeight: 600,
               }}
             >
-              Sr. Paid Search Strategist
+              Senior Performance Marketing Strategist
             </div>
             <h1
               style={{
@@ -2131,7 +2144,7 @@ export default function Portfolio() {
                 marginBottom: 20,
               }}
             >
-              Paid media strategy, campaign operations, and marketing automation.
+              Paid media strategy, measurement, and automation.
             </h1>
             <p
               style={{
@@ -2143,10 +2156,11 @@ export default function Portfolio() {
                 marginBottom: 32,
               }}
             >
-              10+ years working with franchise networks, national brands, and
-              DTC e-commerce. $1M+ in monthly ad spend managed since 2020, plus
-              an independent consulting practice running since 2013. Based in
-              Santa Barbara, CA.
+              10+ years across franchise networks, national brands, and DTC
+              e-commerce. $1M+ a month in ad spend managed since 2020, now
+              leading Google Ads strategy across a six-brand franchise
+              portfolio, plus an independent consulting practice since 2013.
+              Based in Santa Barbara, CA.
             </p>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               <button
@@ -2577,7 +2591,7 @@ export default function Portfolio() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 190px), 1fr))",
               gap: "clamp(24px, 4vw, 48px)",
             }}
           >
@@ -2626,7 +2640,7 @@ export default function Portfolio() {
               color: LIGHT_TEXT,
             }}
           >
-            Also: {alsoTools.join(" · ")}
+            SEO & web: {alsoTools.join(" · ")}
           </div>
         </FadeIn>
       </section>
@@ -2667,11 +2681,12 @@ export default function Portfolio() {
                 }}
               >
                 <p style={{ margin: 0 }}>
-                  I'm a senior paid search strategist based in Santa
-                  Barbara, CA. I work on paid media strategy, campaign
-                  operations, and marketing automation for franchise networks,
-                  national brands, and DTC e-commerce. Over a decade in the
-                  field; managing $1M+ in monthly ad spend since 2020.
+                  I'm a senior performance marketing strategist based in Santa
+                  Barbara, CA, working across paid media, measurement, and
+                  automation for franchise networks, national brands, and DTC
+                  e-commerce. I lead Google Ads strategy across a six-brand
+                  franchise portfolio spanning 900+ locations, and have managed
+                  $1M+ in monthly ad spend since 2020.
                 </p>
                 <p style={{ margin: 0 }}>
                   Most of my work sits at the intersection of execution and
@@ -2680,9 +2695,10 @@ export default function Portfolio() {
                   into the data to understand what's actually working.
                 </p>
                 <p style={{ margin: 0 }}>
-                  I also mentor junior team members and lead internal training
-                  on things like tCPA strategy, conversion tracking, Google Tag
-                  Manager, JavaScript for paid search, and budget forecasting.
+                  I also co-lead onboarding and training for our offshore
+                  specialist team, wrote the department's first formal
+                  onboarding documentation, and help interview Search team
+                  candidates.
                 </p>
                 <p style={{ margin: 0, color: LIGHT_TEXT }}>
                   Outside of paid media, I work on side projects involving
@@ -2932,7 +2948,7 @@ export default function Portfolio() {
                 Hiring & Recruiting
               </h3>
               <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.85rem", color: MEDIUM, lineHeight: 1.6, margin: 0 }}>
-                Senior paid search and performance marketing roles.{" "}
+                Senior performance marketing and paid media roles.{" "}
                 <a href="/Gabriel_Perea_Resume_2026.pdf" target="_blank" rel="noopener noreferrer" style={{ color: NAVY, fontWeight: 500 }}>Resume</a>
                 {" · "}
                 <a href="https://linkedin.com/in/gabriel-perea" target="_blank" rel="noopener noreferrer" style={{ color: NAVY, fontWeight: 500 }}>LinkedIn</a>
