@@ -85,6 +85,25 @@ const agencyCaseStudies = [
     featured: true,
   },
   {
+    tag: "Franchise · Print & Marketing · Takeover",
+    slug: "print-takeover",
+    title: "Took over national Google Ads for a print and marketing franchise, cutting cost per lead while scaling spend",
+    challenge:
+      "A print and marketing franchise moved its national Google Ads account to us in November 2026. The campaigns needed restoring, and file submissions from the site weren't being counted as conversions, so a simple before-and-after would have credited us with leads the old setup was already producing.",
+    actions: [
+      "Led the takeover with the franchisor and our Google reps, and restored the campaigns",
+      "Confirmed the enhanced conversions fix and documented every conversion action and its value",
+      "Wrote the strategy docs and deck for the franchisor's two brands",
+      "Added file submissions back into the before period, so both periods count the same leads",
+      "Left the outage days out and compared against an equal stretch before the takeover",
+    ],
+    results: [
+      { metric: "−13%", label: "Cost per lead across forms and calls, on 42% more spend" },
+      { metric: "+64%", label: "Form and call leads since the November takeover vs. an equal stretch before" },
+      { metric: "Both", label: "Forms and calls each grew about 64%, so the gain isn't from one lead type" },
+    ],
+  },
+  {
     tag: "Franchise · Fitness · Launch",
     slug: "barre-launch",
     title: "Launched national and studio-level Search for a barre fitness franchise",
