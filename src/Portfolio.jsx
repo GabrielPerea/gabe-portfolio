@@ -43,15 +43,15 @@ const agencyCaseStudies = [
   {
     tag: "Franchise · Wireless Retail",
     slug: "wireless-incrementality",
-    title: "Proved incremental impact for a national wireless retailer",
-    chips: ["Test vs. control", "Store-level measurement", "Multi-year program"],
+    title: "Measured incremental impact for a national wireless retailer",
+    chips: ["Participating vs. other stores", "Store-level measurement", "Multi-year program"],
     challenge:
-      "A 160-location national wireless retail franchise ran paid media across a subset of its stores, with the non-participating stores acting as a natural control. The program needed to prove it was driving incremental in-store activations and upgrades, not just spending budget.",
+      "A 160-location national wireless retail franchise ran paid media across a subset of its stores, with the non-participating stores as a comparison group. The program needed to show it was driving incremental in-store activations and upgrades, not just spending budget.",
     actions: [
       "Managed paid media across participating locations and measured per-store performance against non-participating stores",
       "Reallocated regional budgets toward high-efficiency markets and away from underperformers",
       "Drove cost-per-lead efficiency while holding or growing store visits year over year",
-      "Tracked the per-store activation advantage across multiple years to demonstrate sustained, growing impact",
+      "Because stores weren't randomly assigned, tracked the per-store activation gap across several years rather than relying on one year's comparison",
     ],
     results: [
       { metric: "+22%", label: "Activations/upgrades per store vs. non-participating (2024)" },
@@ -128,7 +128,7 @@ const agencyCaseStudies = [
     slug: "personal-care-scaleup",
     title: "More than doubled per-store lead volume for a personal-care franchise",
     challenge:
-      "A personal-care franchise ran a small, underinvested paid program. The opportunity was to lift per-location lead volume and scale the program to more studios without letting cost per lead climb. (The account was later wound down as the parent company restructured - outside the program's control.)",
+      "A personal-care franchise ran a small, underinvested paid program. The opportunity was to lift per-location lead volume and scale the program to more studios without letting cost per lead climb. (Later scaled back to a single location when the parent company restructured.)",
     actions: [
       "Improved per-store lead volume through tighter campaign structure, bidding, and creative",
       "Scaled the program to ~1.7x more studios as per-location performance proved out",
@@ -147,7 +147,7 @@ const agencyCaseStudies = [
     slug: "hair-care-scaleup",
     title: "Doubled per-store lead volume while scaling a hair-care franchise 3.5x",
     challenge:
-      "A hair-care franchise was running a small paid program with room to grow. The opportunity was to lift per-location lead volume while scaling the program to many more studios and pushing cost per lead down. (The account was later wound down as the parent company restructured - outside the program's control.)",
+      "A hair-care franchise was running a small paid program with room to grow. The opportunity was to lift per-location lead volume while scaling the program to many more studios and pushing cost per lead down. (Later scaled back to a single location when the parent company restructured.)",
     actions: [
       "Doubled per-store lead volume through tight campaign structure and bidding",
       "Scaled the program across ~3.5x more studios as per-location performance held",
@@ -166,7 +166,7 @@ const agencyCaseStudies = [
     slug: "beauty-resilience",
     title: "Held per-studio performance for a beauty franchise as its managed footprint shrank",
     challenge:
-      "Over the engagement, the brand's parent company progressively pulled studios out of the agency-managed program - the managed book shrank by roughly 85%, driven by the parent's restructuring rather than performance. The goal was to keep the remaining studios performing and improve lead quality as the managed footprint shrank.",
+      "Over the engagement, the brand's parent company progressively pulled studios out of the agency-managed program - the managed book shrank by roughly 85% as the parent restructured. The goal was to keep the remaining studios performing and improve lead quality as the managed footprint shrank.",
     actions: [
       "Reallocated budgets toward the strongest-performing geos and studios as the program shrank",
       "Refined bidding, negative keyword coverage, and creative to protect efficiency as scale (and algorithmic data density) declined",
@@ -2906,7 +2906,7 @@ export default function Portfolio() {
                 Consulting
               </h3>
               <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.85rem", color: MEDIUM, lineHeight: 1.6, margin: 0 }}>
-                Google Ads, SEO, analytics, and web - typically on a monthly retainer or project basis, async-friendly. New engagements start with a time-boxed first step, with success measures we agree on up front.
+                Google Ads, SEO, analytics, and web - typically on a monthly retainer or project basis. You work directly with me, not a junior account manager, and get plain reporting on what's working. New engagements start with a time-boxed first step, with success measures we agree on up front.
               </p>
             </div>
           </div>
