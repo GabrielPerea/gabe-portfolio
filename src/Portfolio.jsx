@@ -72,13 +72,14 @@ const agencyCaseStudies = [
       "Built campaign architecture, conversion tracking, and budget pacing from the ground up",
       "Launched Search and PMax campaigns aligned with location-level performance",
       "Iterated on creative, bidding, and audience strategy month over month",
-      "Scaled from about 17 to 24 studios a month while bringing cost per lead down at established studios",
+      "Scaled from about 17 to 24 studios a month, with cost per lead down 11% overall from July to November vs. a year earlier",
       "Launched a separate medical account in January 2026, which has added 700+ new guests",
+      "When the medical account's lead-form conversion stopped registering, worked through the tagging with a teammate, traced it to a conversion label tied to the wrong goal, and saw a new goal through until tracking was clean",
     ],
     results: [
       { metric: "5,000+", label: "New guests in the first 13 months" },
-      { metric: "−11%", label: "Cost per lead, July–November vs. a year earlier" },
-      { metric: "+11%", label: "Leads at established studios on less spend, same comparison" },
+      { metric: "−12%", label: "Cost per new guest at established studios, July–November vs. a year earlier" },
+      { metric: "+11%", label: "Leads at the same studios, on less spend" },
     ],
     chart: "launch",
     featured: true,
@@ -94,6 +95,7 @@ const agencyCaseStudies = [
       "Set the parameters for the new-studio-opening program, including budget tiers and estimated results",
       "Launched national Search in April and the studio program in June",
       "Built a launch template, so a new studio goes live from a set strategy, a launch SOP and four campaign builders",
+      "When performance dipped and tracking issues surfaced, dug into the conversion setup instead of taking the numbers at face value, including a fix to server-side events",
       "Present Search results to the client every month",
     ],
     results: [
@@ -331,6 +333,16 @@ const analyses = [
     findings: [
       { metric: "+25%", label: "Leads per clinic over the year, as reported" },
       { metric: "+8%", label: "The same comparison with the shift removed" },
+    ],
+  },
+  {
+    tag: "Test Design",
+    title: "Set up AI-driven optimization as a controlled test before rolling it out",
+    description:
+      "Rather than switch on Claude-driven optimization across the network, I designed it as a test on 20 clinics: ten bottom performers and ten average ones, each reviewed after 30 days to decide whether to expand, adjust or stop. It follows the Channel Evaluation and Test Framework I wrote, so every new channel and test is judged on the same terms. The test hasn't launched yet.",
+    findings: [
+      { metric: "27", label: "Studies and readouts I wrote in 2026, across clients" },
+      { metric: "10", label: "Tests I added to the team's test board this year" },
     ],
   },
 ];
@@ -2259,14 +2271,14 @@ export default function Portfolio() {
                 marginBottom: 36,
               }}
             >
-              I like digging past platform-reported performance to understand what actually caused a result. All three of these are from a national chiropractic network in 2026, and each one corrected a favorable first read.
+              I like digging past platform-reported performance to understand what actually caused a result. All four of these are from a national chiropractic network in 2026. Three corrected a favorable first read, and the fourth sets up the next change as a test before it rolls out.
             </p>
           </FadeIn>
 
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 440px), 1fr))",
               gap: 20,
             }}
           >
@@ -2603,8 +2615,16 @@ export default function Portfolio() {
                   into the data to understand what's actually working.
                 </p>
                 <p style={{ margin: 0 }}>
-                  I also co-lead onboarding and training for our offshore
-                  specialist team, wrote the department's first formal
+                  I present Search results to franchise clients every month,
+                  work directly with our Google reps, and run the Search
+                  team's weekly meeting. Most recently I led the national
+                  Google Ads takeover for a print and marketing franchise,
+                  restoring its campaigns and confirming the enhanced
+                  conversions fix.
+                </p>
+                <p style={{ margin: 0 }}>
+                  I also co-lead onboarding and training for our offshore and
+                  nearshore specialists, wrote the department's first formal
                   onboarding documentation, and help interview Search team
                   candidates.
                 </p>
@@ -2867,7 +2887,7 @@ export default function Portfolio() {
                 Consulting
               </h3>
               <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "0.85rem", color: MEDIUM, lineHeight: 1.6, margin: 0 }}>
-                Google Ads, SEO, analytics, and web - typically on a monthly retainer or project basis, async-friendly.
+                Google Ads, SEO, analytics, and web - typically on a monthly retainer or project basis, async-friendly. New engagements start with a time-boxed first step, with success measures we agree on up front.
               </p>
             </div>
           </div>
